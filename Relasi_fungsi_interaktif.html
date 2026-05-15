@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relasi & Fungsi — Kelompok X</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F3EC;
+  --card:#FFFDF8;
+  --navy: #d9a3ff;
+  --gold:#888991;
+  --gold-light:#d2fac3;
+  --teal:#1D7A60;
+  --teal-light:#E1F5EE;
+  --red:#C0392B;
+  --red-light:#FAEAEA;
+  --border:#DDD8CC;
+  --text:#2A2A2A;
+  --muted:#777066;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* NAV */
+.nav{background:var(--navy);padding:0 32px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+.nav-brand{color:#fff;font-family:'Playfair Display',serif;font-size:1.1rem;padding:16px 0;margin-right:32px;white-space:nowrap;}
+.nav-brand span{color:var(--gold);}
+.tabs{display:flex;gap:0;overflow-x:auto;}
+.tab-btn{background:none;border:none;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;padding:18px 18px;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab-btn:hover{color:#fff;}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* HERO */
+.hero{background:var(--navy);padding:48px 32px 40px;text-align:center;color:#fff;}
+.hero h1{font-family:'Playfair Display',serif;font-size:2.8rem;line-height:1.2;margin-bottom:12px;}
+.hero h1 span{color:var(--gold);}
+.hero p{color:rgba(255,255,255,.65);font-size:1rem;max-width:540px;margin:0 auto 24px;}
+.badge-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);padding:6px 14px;border-radius:999px;font-size:.8rem;}
+
+/* SECTIONS */
+.section{display:none;padding:40px 32px;max-width:900px;margin:0 auto;}
+.section.active{display:block;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:6px;}
+.section-sub{color:var(--muted);font-size:.9rem;margin-bottom:28px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+.card-label{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.card h3{font-size:1.15rem;font-weight:600;color:var(--navy);margin-bottom:8px;}
+.card p{font-size:.9rem;color:var(--muted);line-height:1.7;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* FORMULA BOX */
+.formula{background:var(--gold-light);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 16px;font-family:'DM Mono',monospace;font-size:.9rem;color:var(--navy);margin:12px 0;}
+.formula.teal{background:var(--teal-light);border-color:var(--teal);color:var(--teal);}
+.formula.red{background:var(--red-light);border-color:var(--red);color:var(--red);}
+
+/* ARROW DIAGRAM */
+.diagram-wrap{display:flex;justify-content:center;margin:16px 0;}
+svg.arrow-diag{font-family:'DM Sans',sans-serif;}
+
+/* INTERACTIVE DIAGRAM BUILDER */
+.builder{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.builder-title{font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:16px;}
+.builder-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end;}
+.builder-controls label{font-size:.8rem;font-weight:500;color:var(--muted);display:block;margin-bottom:4px;}
+.builder-controls input{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-family:'DM Mono',monospace;font-size:.85rem;width:130px;background:#fff;color:var(--text);}
+.btn{background:var(--navy);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .15s;}
+.btn:hover{background:#2a3f6b;}
+.btn.gold{background:var(--gold);}
+.btn.gold:hover{background:#c97e10;}
+.btn.outline{background:none;border:1.5px solid var(--navy);color:var(--navy);}
+.btn.outline:hover{background:var(--navy);color:#fff;}
+.btn.danger{background:var(--red);}
+.result-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;font-size:.85rem;font-weight:500;}
+.result-badge.ok{background:#d4f5e0;color:#0f6e40;}
+.result-badge.err{background:var(--red-light);color:var(--red);}
+
+/* CANVAS */
+#diag-canvas{border:1px solid var(--border);border-radius:10px;background:#fff;display:block;margin:0 auto;}
+
+/* PAIRS TABLE */
+.pairs-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.pair-tag{background:var(--gold-light);border:1px solid #dda83d;padding:4px 12px;border-radius:999px;font-size:.82rem;font-family:'DM Mono',monospace;display:flex;align-items:center;gap:6px;}
+.pair-tag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;}
+.pair-tag button:hover{color:var(--red);}
+
+/* CALCULATOR */
+.calc-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.calc-input-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px;}
+.calc-input-row label{font-size:.8rem;font-weight:500;color:var(--muted);display:block;margin-bottom:4px;}
+.calc-input-row input{padding:9px 14px;border:1px solid var(--border);border-radius:8px;font-family:'DM Mono',monospace;font-size:.9rem;background:#fff;color:var(--text);width:180px;}
+.calc-result{background:var(--teal-light);border:1px solid #9FE1CB;border-radius:10px;padding:16px 20px;margin-top:12px;}
+.calc-result .val{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--teal);margin-bottom:4px;}
+.calc-result .steps{font-size:.82rem;color:var(--muted);font-family:'DM Mono',monospace;line-height:1.8;}
+.calc-result.err-result{background:var(--red-light);border-color:#f0b0b0;}
+.calc-result.err-result .val{color:var(--red);}
+
+/* VALUE TABLE */
+.val-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:12px;}
+.val-table th{background:var(--navy);color:#fff;padding:8px 14px;text-align:center;font-weight:500;}
+.val-table td{padding:8px 14px;text-align:center;border-bottom:1px solid var(--border);}
+.val-table tr:nth-child(even) td{background:#f9f7f3;}
+.val-table td.highlight{color:var(--teal);font-weight:600;}
+
+/* DEFINITION BOX */
+.def-box{background:linear-gradient(135deg,var(--navy) 0%,#2a3f6b 100%);color:#fff;border-radius:var(--radius);padding:28px;margin-bottom:20px;}
+.def-box .label{color:var(--gold);font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.def-box h2{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:10px;}
+.def-box p{color:rgba(255,255,255,.75);font-size:.92rem;line-height:1.7;}
+
+/* COMPARISON */
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.comp-side{padding:24px;}
+.comp-side.relasi{background:#fff8f0;border-right:1px solid var(--border);}
+.comp-side.fungsi{background:#f0fff8;}
+.comp-side h3{font-size:1rem;font-weight:600;margin-bottom:12px;}
+.comp-side.relasi h3{color:#c96b00;}
+.comp-side.fungsi h3{color:var(--teal);}
+.comp-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:.85rem;color:var(--muted);}
+.comp-item::before{content:"•";font-size:1rem;margin-top:-1px;}
+.comp-side.relasi .comp-item::before{color:var(--gold);}
+.comp-side.fungsi .comp-item::before{color:var(--teal);}
+
+/* CHECKLIST */
+.check-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:.88rem;}
+.check-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.8rem;font-weight:700;margin-top:1px;}
+.check-icon.ok{background:#d4f5e0;color:#0f6e40;}
+.check-icon.err{background:var(--red-light);color:var(--red);}
+
+/* JENIS FUNGSI CARDS */
+.jenis-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.jenis-card .jenis-header{padding:16px 20px;font-weight:600;font-size:1rem;}
+.jenis-card.injektif .jenis-header{background:#EDE8FB;color:#4A35B0;}
+.jenis-card.surjektif .jenis-header{background:#E1F5EE;color:var(--teal);}
+.jenis-card.bijektif .jenis-header{background:var(--gold-light);color:#7A4800;}
+.jenis-card .jenis-body{padding:16px 20px;background:#fff;font-size:.88rem;color:var(--muted);line-height:1.7;}
+.jenis-tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;margin-bottom:8px;}
+.jenis-card.injektif .jenis-tag{background:#EDE8FB;color:#4A35B0;}
+.jenis-card.surjektif .jenis-tag{background:#E1F5EE;color:var(--teal);}
+.jenis-card.bijektif .jenis-tag{background:var(--gold-light);color:#7A4800;}
+
+/* ANIMATE */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.section.active{animation:fadeUp .25s ease}
+
+/* FOOTER */
+.footer{text-align:center;padding:32px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--border);margin-top:40px;}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .two-col,.three-col{grid-template-columns:1fr;}
+  .comparison{grid-template-columns:1fr;}
+  .comp-side.relasi{border-right:none;border-bottom:1px solid var(--border);}
+  .hero h1{font-size:1.8rem;}
+  .section{padding:24px 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">Relasi &amp; <span>Fungsi</span></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab(0)"> Konsep</button>
+    <button class="tab-btn" onclick="showTab(1)">↔ Relasi</button>
+    <button class="tab-btn" onclick="showTab(2)">f(x) Fungsi</button>
+    <button class="tab-btn" onclick="showTab(3)"> Jenis Fungsi</button>
+    <button class="tab-btn" onclick="showTab(4)"> Kalkulator</button>
+    <button class="tab-btn" onclick="showTab(5)"> Uji Fungsi</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Relasi &amp; <span>Fungsi</span></h1>
+  <p>Media pembelajaran interaktif untuk Mata Kuliah Kalkulus — Teknik Informatika 2025</p>
+  <div class="badge-row">
+    <span class="badge"> Diagram Panah</span>
+    <span class="badge"> Kalkulator Fungsi</span>
+    <span class="badge"> Uji Fungsi</span>
+    <span class="badge"> Injektif · Surjektif · Bijektif</span>
+  </div>
+</div>
+
+<!-- ======================== TAB 0: KONSEP DASAR ======================== -->
+<div class="section active" id="tab-0">
+  <div class="section-title">Konsep Dasar</div>
+  <div class="section-sub">Perbedaan antara Relasi dan Fungsi dalam matematika</div>
+
+  <div class="def-box">
+    <div class="label">Definisi Utama</div>
+    <h2>Apa itu Relasi &amp; Fungsi?</h2>
+    <p>Relasi dan fungsi merupakan konsep dasar dalam matematika yang digunakan untuk menyatakan <strong>hubungan antara dua himpunan</strong>. Setiap fungsi adalah relasi, tetapi tidak setiap relasi adalah fungsi.</p>
+  </div>
+
+  <div class="comparison" style="margin-bottom:20px;">
+    <div class="comp-side relasi">
+      <h3> Relasi</h3>
+      <div class="comp-item">Hubungan bebas antara dua himpunan</div>
+      <div class="comp-item">Satu input → bisa banyak output</div>
+      <div class="comp-item">Tidak ada aturan khusus untuk pasangan</div>
+      <div class="formula" style="font-size:.8rem;margin-top:12px;">{(1,a), (1,b), (2,c)}</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:8px;">Elemen 1 punya dua pasangan → tetap valid sebagai relasi</p>
+    </div>
+    <div class="comp-side fungsi">
+      <h3> Fungsi</h3>
+      <div class="comp-item">Relasi dengan aturan khusus</div>
+      <div class="comp-item">Satu input → tepat satu output</div>
+      <div class="comp-item">Setiap domain harus punya pasangan</div>
+      <div class="formula teal" style="font-size:.8rem;margin-top:12px;">{(1,a), (2,b), (3,c)}</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:8px;">Setiap elemen domain punya tepat satu pasangan → fungsi</p>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <svg width="100%" viewBox="0 0 680 220" class="arrow-diag" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#1C2B4A" stroke-width="2" stroke-linecap="round"/></marker></defs>
+      <!-- RELASI side -->
+      <rect x="30" y="30" width="140" height="160" rx="12" fill="#FFF8EE" stroke="#DDD8CC" stroke-width="1.5"/>
+      <text x="100" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#c96b00">RELASI</text>
+      <text x="75" y="55" text-anchor="middle" font-size="13" fill="#1C2B4A">A</text>
+      <circle cx="65" cy="80" r="5" fill="#1C2B4A"/><text x="75" y="84" font-size="12" fill="#444">1</text>
+      <circle cx="65" cy="120" r="5" fill="#1C2B4A"/><text x="75" y="124" font-size="12" fill="#444">2</text>
+      <circle cx="65" cy="160" r="5" fill="#1C2B4A"/><text x="75" y="164" font-size="12" fill="#444">3</text>
+      <text x="125" y="55" text-anchor="middle" font-size="13" fill="#1C2B4A">B</text>
+      <circle cx="135" cy="80" r="5" fill="#E8971F"/><text x="145" y="84" font-size="12" fill="#444">a</text>
+      <circle cx="135" cy="120" r="5" fill="#E8971F"/><text x="145" y="124" font-size="12" fill="#444">b</text>
+      <circle cx="135" cy="160" r="5" fill="#E8971F"/><text x="145" y="164" font-size="12" fill="#444">c</text>
+      <!-- arrows: 1→a, 1→b, 2→b, 3→c -->
+      <line x1="71" y1="80" x2="127" y2="80" stroke="#C0392B" stroke-width="1.5" marker-end="url(#arr0)"/>
+      <line x1="71" y1="82" x2="127" y2="118" stroke="#C0392B" stroke-width="1.5" marker-end="url(#arr0)"/>
+      <line x1="71" y1="120" x2="127" y2="120" stroke="#1C2B4A" stroke-width="1.5" marker-end="url(#arr0)"/>
+      <line x1="71" y1="160" x2="127" y2="160" stroke="#1C2B4A" stroke-width="1.5" marker-end="url(#arr0)"/>
+      <text x="100" y="200" text-anchor="middle" font-size="11" fill="#C0392B">Elemen 1 → dua pasangan ✗</text>
+
+      <!-- FUNGSI side -->
+      <rect x="230" y="30" width="140" height="160" rx="12" fill="#F0FFF8" stroke="#DDD8CC" stroke-width="1.5"/>
+      <text x="300" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#1D7A60">FUNGSI</text>
+      <text x="275" y="55" text-anchor="middle" font-size="13" fill="#1C2B4A">A</text>
+      <circle cx="265" cy="80" r="5" fill="#1C2B4A"/><text x="275" y="84" font-size="12" fill="#444">1</text>
+      <circle cx="265" cy="120" r="5" fill="#1C2B4A"/><text x="275" y="124" font-size="12" fill="#444">2</text>
+      <circle cx="265" cy="160" r="5" fill="#1C2B4A"/><text x="275" y="164" font-size="12" fill="#444">3</text>
+      <text x="325" y="55" text-anchor="middle" font-size="13" fill="#1C2B4A">B</text>
+      <circle cx="335" cy="80" r="5" fill="#1D7A60"/><text x="345" y="84" font-size="12" fill="#444">a</text>
+      <circle cx="335" cy="120" r="5" fill="#1D7A60"/><text x="345" y="124" font-size="12" fill="#444">b</text>
+      <circle cx="335" cy="160" r="5" fill="#1D7A60"/><text x="345" y="164" font-size="12" fill="#444">c</text>
+      <line x1="271" y1="80" x2="327" y2="80" stroke="#1D7A60" stroke-width="2" marker-end="url(#arr0)"/>
+      <line x1="271" y1="120" x2="327" y2="120" stroke="#1D7A60" stroke-width="2" marker-end="url(#arr0)"/>
+      <line x1="271" y1="160" x2="327" y2="160" stroke="#1D7A60" stroke-width="2" marker-end="url(#arr0)"/>
+      <text x="300" y="200" text-anchor="middle" font-size="11" fill="#1D7A60">Satu input → satu output ✓</text>
+
+      <!-- Penjelasan kanan -->
+      <rect x="420" y="40" width="240" height="140" rx="10" fill="#F7F3EC" stroke="#DDD8CC"/>
+      <text x="440" y="66" font-size="12" font-weight="600" fill="#1C2B4A">Kesimpulan:</text>
+      <text x="440" y="88" font-size="11" fill="#555">• Setiap FUNGSI pasti RELASI</text>
+      <text x="440" y="108" font-size="11" fill="#555">• Tidak semua RELASI adalah</text>
+      <text x="448" y="124" font-size="11" fill="#555">  FUNGSI</text>
+      <text x="440" y="148" font-size="11" fill="#C0392B">• Syarat fungsi: tepat SATU</text>
+      <text x="448" y="164" font-size="11" fill="#C0392B">  pasangan per domain</text>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Pertemuan 5 & 6</div>
+      <h3>Kaitan dengan Himpunan</h3>
+      <p>Relasi menghubungkan anggota dari dua himpunan A dan B. Fungsi adalah relasi khusus yang menjamin setiap elemen A memiliki tepat satu pasangan di B.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Relevansi TI</div>
+      <h3>Fungsi dalam Pemrograman</h3>
+      <p>Konsep fungsi identik dengan <em>function</em> dalam kode: setiap input menghasilkan satu output. Contoh: <code>f(x) = x²</code> → dalam Python: <code>def f(x): return x**2</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TAB 1: RELASI ======================== -->
+<div class="section" id="tab-1">
+  <div class="section-title">Relasi</div>
+  <div class="section-sub">Definisi, cara menyatakan, dan jenis-jenis relasi</div>
+
+  <div class="def-box">
+    <div class="label">Definisi</div>
+    <h2>Pengertian Relasi</h2>
+    <p>Relasi adalah <strong>hubungan antara dua himpunan</strong> yang dinyatakan dalam bentuk pasangan berurutan (x, y). Satu elemen di himpunan A bisa memiliki lebih dari satu pasangan di himpunan B.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-label">3 Cara Menyatakan Relasi</div>
+    <div class="three-col" style="margin-top:12px;">
+      <div>
+        <h3 style="font-size:.95rem;margin-bottom:6px;">1. Diagram Panah</h3>
+        <p style="font-size:.82rem;">Menggunakan panah dari himpunan A ke B</p>
+      </div>
+      <div>
+        <h3 style="font-size:.95rem;margin-bottom:6px;">2. Pasangan Berurutan</h3>
+        <p style="font-size:.82rem;">Bentuk: {(x₁,y₁), (x₂,y₂), ...}</p>
+      </div>
+      <div>
+        <h3 style="font-size:.95rem;margin-bottom:6px;">3. Diagram Cartesius</h3>
+        <p style="font-size:.82rem;">Titik-titik pada bidang koordinat</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jenis Relasi -->
+  <div class="card-label" style="margin-bottom:12px;">Jenis-Jenis Relasi</div>
+  <div class="three-col" style="margin-bottom:24px;">
+    <!-- Satu-Satu -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <div style="background:#EDE8FB;padding:14px 16px;font-weight:600;font-size:.9rem;color:#4A35B0;">Relasi Satu-Satu</div>
+      <div style="padding:14px 16px;">
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">Setiap elemen A berpasangan dengan tepat satu elemen B yang berbeda.</p>
+        <svg viewBox="0 0 160 120" width="100%">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#4A35B0" stroke-width="2"/></marker></defs>
+          <ellipse cx="45" cy="60" rx="30" ry="48" fill="#F3F0FD" stroke="#B8AEF0" stroke-width="1"/>
+          <ellipse cx="115" cy="60" rx="30" ry="48" fill="#EDE8FB" stroke="#B8AEF0" stroke-width="1"/>
+          <circle cx="45" cy="35" r="4" fill="#4A35B0"/>
+          <circle cx="45" cy="60" r="4" fill="#4A35B0"/>
+          <circle cx="45" cy="85" r="4" fill="#4A35B0"/>
+          <circle cx="115" cy="35" r="4" fill="#7C6DE0"/>
+          <circle cx="115" cy="60" r="4" fill="#7C6DE0"/>
+          <circle cx="115" cy="85" r="4" fill="#7C6DE0"/>
+          <line x1="50" y1="35" x2="108" y2="35" stroke="#4A35B0" stroke-width="1.5" marker-end="url(#a1)"/>
+          <line x1="50" y1="60" x2="108" y2="60" stroke="#4A35B0" stroke-width="1.5" marker-end="url(#a1)"/>
+          <line x1="50" y1="85" x2="108" y2="85" stroke="#4A35B0" stroke-width="1.5" marker-end="url(#a1)"/>
+        </svg>
+      </div>
+    </div>
+    <!-- Satu-ke-Banyak -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <div style="background:#FFF0CC;padding:14px 16px;font-weight:600;font-size:.9rem;color:#7A4800;">Satu ke Banyak</div>
+      <div style="padding:14px 16px;">
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">Satu elemen A memiliki lebih dari satu pasangan di B.</p>
+        <svg viewBox="0 0 160 120" width="100%">
+          <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#E8971F" stroke-width="2"/></marker></defs>
+          <ellipse cx="45" cy="60" rx="30" ry="48" fill="#FFFBF0" stroke="#F0D080" stroke-width="1"/>
+          <ellipse cx="115" cy="60" rx="30" ry="48" fill="#FFF0CC" stroke="#F0D080" stroke-width="1"/>
+          <circle cx="45" cy="45" r="4" fill="#E8971F"/>
+          <circle cx="45" cy="80" r="4" fill="#E8971F"/>
+          <circle cx="115" cy="30" r="4" fill="#c97e10"/>
+          <circle cx="115" cy="55" r="4" fill="#c97e10"/>
+          <circle cx="115" cy="80" r="4" fill="#c97e10"/>
+          <line x1="50" y1="43" x2="108" y2="32" stroke="#E8971F" stroke-width="1.5" marker-end="url(#a2)"/>
+          <line x1="50" y1="47" x2="108" y2="53" stroke="#E8971F" stroke-width="1.5" marker-end="url(#a2)"/>
+          <line x1="50" y1="80" x2="108" y2="80" stroke="#E8971F" stroke-width="1.5" marker-end="url(#a2)"/>
+        </svg>
+      </div>
+    </div>
+    <!-- Banyak-ke-Satu -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <div style="background:#E1F5EE;padding:14px 16px;font-weight:600;font-size:.9rem;color:var(--teal);">Banyak ke Satu</div>
+      <div style="padding:14px 16px;">
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">Beberapa elemen A memiliki pasangan yang sama di B.</p>
+        <svg viewBox="0 0 160 120" width="100%">
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D7A60" stroke-width="2"/></marker></defs>
+          <ellipse cx="45" cy="60" rx="30" ry="48" fill="#F0FFF8" stroke="#9FE1CB" stroke-width="1"/>
+          <ellipse cx="115" cy="60" rx="30" ry="48" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="1"/>
+          <circle cx="45" cy="35" r="4" fill="#1D7A60"/>
+          <circle cx="45" cy="60" r="4" fill="#1D7A60"/>
+          <circle cx="45" cy="85" r="4" fill="#1D7A60"/>
+          <circle cx="115" cy="45" r="4" fill="#085041"/>
+          <circle cx="115" cy="80" r="4" fill="#085041"/>
+          <line x1="50" y1="35" x2="108" y2="45" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#a3)"/>
+          <line x1="50" y1="60" x2="108" y2="46" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#a3)"/>
+          <line x1="50" y1="85" x2="108" y2="79" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#a3)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contoh Relasi Interaktif -->
+  <div class="builder">
+    <div class="builder-title"> Diagram Relasi Interaktif</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;">Masukkan pasangan (elemen A, elemen B) untuk membangun relasi, lalu gambar diagramnya.</p>
+    <div class="builder-controls">
+      <div><label>Elemen A (x)</label><input id="ri-x" type="text" placeholder="Contoh: 1" maxlength="6"></div>
+      <div><label>Elemen B (y)</label><input id="ri-y" type="text" placeholder="Contoh: a" maxlength="6"></div>
+      <button class="btn" onclick="addRelPair()">+ Tambah Pasangan</button>
+      <button class="btn outline" onclick="clearRel()">Reset</button>
+    </div>
+    <div class="pairs-list" id="rel-pairs-list"></div>
+    <button class="btn gold" onclick="drawRelDiagram()" style="margin-bottom:16px;">▶ Gambar Diagram</button>
+    <canvas id="rel-canvas" width="560" height="200" style="border:1px solid var(--border);border-radius:10px;background:#fff;display:block;max-width:100%;"></canvas>
+    <div id="rel-result" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<!-- ======================== TAB 2: FUNGSI ======================== -->
+<div class="section" id="tab-2">
+  <div class="section-title">Fungsi</div>
+  <div class="section-sub">Definisi, notasi, domain, kodomain, dan range</div>
+
+  <div class="def-box">
+    <div class="label">Definisi Fungsi</div>
+    <h2>f : A → B</h2>
+    <p>Fungsi adalah relasi yang menghubungkan setiap x di <strong>Domain (Daerah Asal)</strong> dengan nilai tunggal f(x) di <strong>Kodomain (Daerah Kawan)</strong>. Range adalah himpunan semua nilai f(x) yang muncul.</p>
+  </div>
+
+  <div class="three-col" style="margin-bottom:20px;">
+    <div class="card" style="border-top:3px solid var(--navy);">
+      <div class="card-label">Domain (Df)</div>
+      <h3>Daerah Asal</h3>
+      <p>Himpunan semua nilai x yang menjadi input fungsi. Setiap elemen domain WAJIB memiliki pasangan.</p>
+      <div class="formula">A = {1, 2, 3}</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold);">
+      <div class="card-label">Kodomain (Kf)</div>
+      <h3>Daerah Kawan</h3>
+      <p>Himpunan semua nilai yang mungkin menjadi output. Tidak semua elemen harus muncul sebagai output.</p>
+      <div class="formula">B = {1, 2, 3, 4}</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal);">
+      <div class="card-label">Range (Rf)</div>
+      <h3>Daerah Hasil</h3>
+      <p>Himpunan bagian dari Kodomain — nilai f(x) yang benar-benar dihasilkan. Range ⊆ Kodomain.</p>
+      <div class="formula teal">Rf = {2, 3, 4}</div>
+    </div>
+  </div>
+
+  <!-- Diagram Domain Kodomain Range -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-label">Visualisasi</div>
+    <h3 style="margin-bottom:16px;">Diagram Panah Fungsi f : A → B</h3>
+    <svg viewBox="0 0 680 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D7A60" stroke-width="2" stroke-linecap="round"/></marker></defs>
+      <!-- Domain Box -->
+      <rect x="40" y="20" width="180" height="160" rx="14" fill="#F0FFF8" stroke="#9FE1CB" stroke-width="1.5"/>
+      <text x="130" y="14" text-anchor="middle" font-size="13" font-weight="600" fill="#1D7A60">Domain A</text>
+      <circle cx="100" cy="70" r="6" fill="#1C2B4A"/>
+      <text x="118" y="75" font-size="13" fill="#1C2B4A">1</text>
+      <circle cx="100" cy="110" r="6" fill="#1C2B4A"/>
+      <text x="118" y="115" font-size="13" fill="#1C2B4A">2</text>
+      <circle cx="100" cy="150" r="6" fill="#1C2B4A"/>
+      <text x="118" y="155" font-size="13" fill="#1C2B4A">3</text>
+
+      <!-- Kodomain Box -->
+      <rect x="300" y="20" width="180" height="160" rx="14" fill="#FFFDF0" stroke="#F0D080" stroke-width="1.5"/>
+      <text x="390" y="14" text-anchor="middle" font-size="13" font-weight="600" fill="#c96b00">Kodomain B</text>
+      <circle cx="360" cy="50" r="6" fill="#DDD8CC"/>
+      <text x="378" y="55" font-size="13" fill="#aaa">1</text>
+      <circle cx="360" cy="80" r="6" fill="#E8971F"/>
+      <text x="378" y="85" font-size="13" fill="#1C2B4A">2</text>
+      <circle cx="360" cy="110" r="6" fill="#E8971F"/>
+      <text x="378" y="115" font-size="13" fill="#1C2B4A">3</text>
+      <circle cx="360" cy="140" r="6" fill="#E8971F"/>
+      <text x="378" y="145" font-size="13" fill="#1C2B4A">4</text>
+
+      <!-- Arrows -->
+      <path d="M112 68 Q220 50 352 80" fill="none" stroke="#1D7A60" stroke-width="2" marker-end="url(#af)"/>
+      <path d="M112 110 Q220 100 352 110" fill="none" stroke="#1D7A60" stroke-width="2" marker-end="url(#af)"/>
+      <path d="M112 148 Q220 150 352 139" fill="none" stroke="#1D7A60" stroke-width="2" marker-end="url(#af)"/>
+
+      <!-- Labels atas panah -->
+      <text x="220" y="48" text-anchor="middle" font-size="11" fill="#1D7A60">1 → 2</text>
+      <text x="220" y="95" text-anchor="middle" font-size="11" fill="#1D7A60">2 → 3</text>
+      <text x="220" y="148" text-anchor="middle" font-size="11" fill="#1D7A60">3 → 4</text>
+
+      <!-- Range highlight -->
+      <rect x="510" y="30" width="150" height="148" rx="10" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="1"/>
+      <text x="585" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#1D7A60">Range Rf</text>
+      <text x="585" y="62" text-anchor="middle" font-size="13" fill="#1D7A60">2</text>
+      <text x="585" y="92" text-anchor="middle" font-size="13" fill="#1D7A60">3</text>
+      <text x="585" y="122" text-anchor="middle" font-size="13" fill="#1D7A60">4</text>
+      <text x="585" y="158" text-anchor="middle" font-size="11" fill="#aaa">1 ✗ (tidak muncul)</text>
+      <text x="585" y="172" text-anchor="middle" font-size="10" fill="#aaa">Range ⊆ Kodomain</text>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Syarat Fungsi</div>
+      <h3>Kapan Relasi Menjadi Fungsi?</h3>
+      <div class="check-item"><div class="check-icon ok">✓</div><span>Setiap elemen domain <strong>harus</strong> memiliki pasangan di kodomain</span></div>
+      <div class="check-item"><div class="check-icon ok">✓</div><span>Setiap elemen domain hanya boleh memiliki <strong>tepat satu</strong> pasangan</span></div>
+      <div class="check-item"><div class="check-icon err">✗</div><span>Satu input memiliki dua atau lebih output → BUKAN fungsi</span></div>
+      <div class="check-item"><div class="check-icon err">✗</div><span>Ada input yang tidak punya pasangan → BUKAN fungsi</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Contoh Soal</div>
+      <h3>f : x → 3x + 3</h3>
+      <p style="margin-bottom:8px;">Dengan domain bilangan bulat:</p>
+      <div class="formula">f(x) = 3x + 3</div>
+      <div class="formula teal">f(3) = 3(3) + 3 = <strong>12</strong></div>
+      <div class="formula teal">f(-2) = 3(-2) + 3 = <strong>-3</strong></div>
+      <p style="font-size:.82rem;color:var(--muted);margin-top:8px;">Coba kalkulator di tab "Kalkulator" untuk menghitung sendiri!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TAB 3: JENIS FUNGSI ======================== -->
+<div class="section" id="tab-3">
+  <div class="section-title">Jenis-Jenis Fungsi</div>
+  <div class="section-sub">Injektif, Surjektif, dan Bijektif</div>
+
+  <div class="three-col" style="margin-bottom:24px;">
+    <!-- INJEKTIF -->
+    <div class="jenis-card injektif">
+      <div class="jenis-header">
+        <span class="jenis-tag">One-to-One</span><br>A. Fungsi Injektif
+      </div>
+      <div class="jenis-body">
+        <p>Setiap elemen domain memiliki pasangan <strong>berbeda</strong> di kodomain. Beberapa elemen kodomain boleh tidak memiliki pasangan.</p>
+        <p style="margin-top:8px;font-size:.8rem;"><strong>Ciri:</strong> Tidak ada dua elemen domain yang menuju ke kodomain yang sama.</p>
+        <svg viewBox="0 0 140 130" width="100%" style="margin-top:12px;">
+          <defs><marker id="ainj" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#4A35B0" stroke-width="2"/></marker></defs>
+          <ellipse cx="35" cy="65" rx="25" ry="50" fill="#F3F0FD" stroke="#B8AEF0" stroke-width="1"/>
+          <ellipse cx="105" cy="65" rx="25" ry="50" fill="#EDE8FB" stroke="#B8AEF0" stroke-width="1"/>
+          <text x="35" y="18" text-anchor="middle" font-size="11" fill="#4A35B0">A</text>
+          <text x="105" y="18" text-anchor="middle" font-size="11" fill="#4A35B0">B</text>
+          <circle cx="35" cy="40" r="4" fill="#4A35B0"/>
+          <circle cx="35" cy="65" r="4" fill="#4A35B0"/>
+          <circle cx="35" cy="90" r="4" fill="#4A35B0"/>
+          <circle cx="105" cy="35" r="4" fill="#7C6DE0"/>
+          <circle cx="105" cy="55" r="4" fill="#7C6DE0"/>
+          <circle cx="105" cy="75" r="4" fill="#7C6DE0"/>
+          <circle cx="105" cy="95" r="4" fill="#DDD8CC"/>
+          <line x1="40" y1="40" x2="99" y2="36" stroke="#4A35B0" stroke-width="1.5" marker-end="url(#ainj)"/>
+          <line x1="40" y1="65" x2="99" y2="55" stroke="#4A35B0" stroke-width="1.5" marker-end="url(#ainj)"/>
+          <line x1="40" y1="90" x2="99" y2="75" stroke="#4A35B0" stroke-width="1.5" marker-end="url(#ainj)"/>
+        </svg>
+      </div>
+    </div>
+    <!-- SURJEKTIF -->
+    <div class="jenis-card surjektif">
+      <div class="jenis-header">
+        <span class="jenis-tag">Onto</span><br>B. Fungsi Surjektif
+      </div>
+      <div class="jenis-body">
+        <p>Setiap elemen kodomain memiliki <strong>minimal satu</strong> pasangan dari domain. Tidak boleh ada elemen kodomain yang "kosong".</p>
+        <p style="margin-top:8px;font-size:.8rem;"><strong>Ciri:</strong> Range = Kodomain sepenuhnya.</p>
+        <svg viewBox="0 0 140 130" width="100%" style="margin-top:12px;">
+          <defs><marker id="asur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D7A60" stroke-width="2"/></marker></defs>
+          <ellipse cx="35" cy="65" rx="25" ry="50" fill="#F0FFF8" stroke="#9FE1CB" stroke-width="1"/>
+          <ellipse cx="105" cy="65" rx="25" ry="50" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="1"/>
+          <text x="35" y="18" text-anchor="middle" font-size="11" fill="#1D7A60">A</text>
+          <text x="105" y="18" text-anchor="middle" font-size="11" fill="#1D7A60">B</text>
+          <circle cx="35" cy="35" r="4" fill="#1D7A60"/>
+          <circle cx="35" cy="57" r="4" fill="#1D7A60"/>
+          <circle cx="35" cy="78" r="4" fill="#1D7A60"/>
+          <circle cx="35" cy="100" r="4" fill="#1D7A60"/>
+          <circle cx="105" cy="45" r="4" fill="#085041"/>
+          <circle cx="105" cy="70" r="4" fill="#085041"/>
+          <circle cx="105" cy="95" r="4" fill="#085041"/>
+          <line x1="40" y1="35" x2="99" y2="45" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#asur)"/>
+          <line x1="40" y1="57" x2="99" y2="45" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#asur)"/>
+          <line x1="40" y1="78" x2="99" y2="70" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#asur)"/>
+          <line x1="40" y1="100" x2="99" y2="95" stroke="#1D7A60" stroke-width="1.5" marker-end="url(#asur)"/>
+        </svg>
+      </div>
+    </div>
+    <!-- BIJEKTIF -->
+    <div class="jenis-card bijektif">
+      <div class="jenis-header">
+        <span class="jenis-tag">One-to-One &amp; Onto</span><br>C. Fungsi Bijektif
+      </div>
+      <div class="jenis-body">
+        <p>Fungsi yang sekaligus <strong>injektif dan surjektif</strong>. Setiap elemen domain ↔ tepat satu elemen kodomain (korespondensi satu-satu).</p>
+        <p style="margin-top:8px;font-size:.8rem;"><strong>Ciri:</strong> |Domain| = |Kodomain| dan pasangan sempurna.</p>
+        <svg viewBox="0 0 140 130" width="100%" style="margin-top:12px;">
+          <defs><marker id="abij" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#c97e10" stroke-width="2"/></marker></defs>
+          <ellipse cx="35" cy="65" rx="25" ry="50" fill="#FFFBF0" stroke="#F0D080" stroke-width="1"/>
+          <ellipse cx="105" cy="65" rx="25" ry="50" fill="#FFF0CC" stroke="#F0D080" stroke-width="1"/>
+          <text x="35" y="18" text-anchor="middle" font-size="11" fill="#7A4800">A</text>
+          <text x="105" y="18" text-anchor="middle" font-size="11" fill="#7A4800">B</text>
+          <circle cx="35" cy="40" r="4" fill="#E8971F"/>
+          <circle cx="35" cy="65" r="4" fill="#E8971F"/>
+          <circle cx="35" cy="90" r="4" fill="#E8971F"/>
+          <circle cx="105" cy="40" r="4" fill="#c97e10"/>
+          <circle cx="105" cy="65" r="4" fill="#c97e10"/>
+          <circle cx="105" cy="90" r="4" fill="#c97e10"/>
+          <line x1="40" y1="40" x2="99" y2="40" stroke="#E8971F" stroke-width="2" marker-end="url(#abij)"/>
+          <line x1="40" y1="65" x2="99" y2="65" stroke="#E8971F" stroke-width="2" marker-end="url(#abij)"/>
+          <line x1="40" y1="90" x2="99" y2="90" stroke="#E8971F" stroke-width="2" marker-end="url(#abij)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel perbandingan -->
+  <div class="card">
+    <div class="card-label">Ringkasan Perbandingan</div>
+    <h3 style="margin-bottom:16px;">Tabel Jenis Fungsi</h3>
+    <table class="val-table">
+      <thead><tr><th>Jenis</th><th>Syarat Domain</th><th>Syarat Kodomain</th><th>Range = Kodomain?</th><th>Contoh</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:#4A35B0">Injektif</strong></td><td>Satu output unik per input</td><td>Boleh ada yang kosong</td><td>Tidak wajib</td><td>f(x)=x+1 di N→N</td></tr>
+        <tr><td><strong style="color:#1D7A60">Surjektif</strong></td><td>Setiap output tercakup</td><td>Semua harus berpasangan</td><td>Ya</td><td>f(x)=x mod 3</td></tr>
+        <tr><td><strong style="color:#c97e10">Bijektif</strong></td><td>Satu output unik per input</td><td>Semua berpasangan</td><td>Ya</td><td>f(x)=2x di Z→Z</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== TAB 4: KALKULATOR ======================== -->
+<div class="section" id="tab-4">
+  <div class="section-title">Kalkulator Fungsi</div>
+  <div class="section-sub">Hitung nilai fungsi secara otomatis dan tampilkan tabel nilai</div>
+
+  <div class="calc-wrap" style="margin-bottom:20px;">
+    <div class="card-label">Input Fungsi</div>
+    <h3 style="margin-bottom:16px;">Masukkan fungsi f(x) dan nilai x</h3>
+    <div class="calc-input-row">
+      <div>
+        <label>Fungsi f(x) =</label>
+        <input id="func-expr" type="text" placeholder="Cth: 3*x + 3" value="3*x + 3" style="width:200px;">
+      </div>
+      <div>
+        <label>Nilai x</label>
+        <input id="func-x" type="number" value="3" style="width:100px;">
+      </div>
+      <button class="btn gold" onclick="calcFunc()">Hitung f(x)</button>
+    </div>
+    <div id="calc-output"></div>
+  </div>
+
+  <div class="calc-wrap" style="margin-bottom:20px;">
+    <div class="card-label">Tabel Nilai</div>
+    <h3 style="margin-bottom:16px;">Generate tabel nilai f(x)</h3>
+    <div class="calc-input-row">
+      <div>
+        <label>Fungsi f(x) =</label>
+        <input id="tbl-expr" type="text" placeholder="Cth: x*x - 1" value="x*x - 1" style="width:200px;">
+      </div>
+      <div>
+        <label>x dari</label>
+        <input id="tbl-from" type="number" value="-3" style="width:80px;">
+      </div>
+      <div>
+        <label>x sampai</label>
+        <input id="tbl-to" type="number" value="3" style="width:80px;">
+      </div>
+      <button class="btn" onclick="generateTable()">Buat Tabel</button>
+    </div>
+    <div id="tbl-output"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Contoh Soal dari PPT</div>
+    <h3 style="margin-bottom:12px;">f : x → 3x + 3</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn outline" onclick="solveExample(3,'3*x+3','f(3)')">f(3) = ?</button>
+      <button class="btn outline" onclick="solveExample(-2,'3*x+3','f(-2)')">f(-2) = ?</button>
+      <button class="btn outline" onclick="solveExample(-4,'3*x+3','f(-4)')">f(-4) = ?</button>
+    </div>
+    <div id="example-output"></div>
+    <div class="formula" style="margin-top:16px;">Untuk f(x) = 6: <br>3x + 3 = 6 → 3x = 3 → x = 1</div>
+  </div>
+</div>
+
+<!-- ======================== TAB 5: UJI FUNGSI ======================== -->
+<div class="section" id="tab-5">
+  <div class="section-title">Uji Fungsi Interaktif</div>
+  <div class="section-sub">Masukkan pasangan berurutan — program akan menentukan apakah relasi tersebut merupakan fungsi</div>
+
+  <div class="builder">
+    <div class="builder-title"> Pemeriksa Relasi → Fungsi</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;">Tambahkan pasangan (x, y) sebanyak yang kamu inginkan. Program akan memeriksa syarat fungsi secara otomatis.</p>
+    <div class="builder-controls">
+      <div><label>Input x (Domain)</label><input id="chk-x" type="text" placeholder="Misal: 1" maxlength="8"></div>
+      <div><label>Output y (Kodomain)</label><input id="chk-y" type="text" placeholder="Misal: a" maxlength="8"></div>
+      <button class="btn" onclick="addCheckPair()">+ Tambah</button>
+      <button class="btn outline" onclick="clearCheck()">Reset</button>
+    </div>
+    <div class="pairs-list" id="chk-pairs-list"></div>
+    <button class="btn gold" style="margin-bottom:20px;" onclick="checkFunction()"> Periksa Apakah Fungsi</button>
+    <div id="chk-result"></div>
+    <canvas id="chk-canvas" width="560" height="200" style="border:1px solid var(--border);border-radius:10px;background:#fff;display:block;max-width:100%;margin-top:16px;"></canvas>
+  </div>
+
+  <div class="two-col" style="margin-top:24px;">
+    <div class="card">
+      <div class="card-label">Contoh: Ini FUNGSI</div>
+      <h3>Coba pasangan berikut:</h3>
+      <div class="formula teal">{(1,a), (2,b), (3,c)}</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:8px;">Setiap input (1,2,3) memiliki tepat satu output.</p>
+      <button class="btn" style="margin-top:12px;" onclick="loadExample('fungsi')">Load Contoh Ini</button>
+    </div>
+    <div class="card">
+      <div class="card-label">Contoh: BUKAN Fungsi</div>
+      <h3>Coba pasangan berikut:</h3>
+      <div class="formula red">{(1,a), (1,b), (2,c)}</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:8px;">Input 1 memiliki dua output → melanggar syarat fungsi!</p>
+      <button class="btn danger" style="margin-top:12px;" onclick="loadExample('bukan')">Load Contoh Ini</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  KALKULUS <strong>Relasi &amp; Fungsi — Kelompok VI</strong> · 15.2A.01 · Informatika - UBSI Margonda<br>
+  <span style="font-size:.75rem;">Program dibuat sebagai media presentasi interaktif</span>
+</div>
+
+<script>
+// ========== NAVIGATION ==========
+function showTab(idx){
+  document.querySelectorAll('.section').forEach((s,i)=>{
+    s.classList.toggle('active',i===idx);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+  });
+}
+
+// ========== RELASI INTERAKTIF ==========
+let relPairs = [];
+function addRelPair(){
+  const x = document.getElementById('ri-x').value.trim();
+  const y = document.getElementById('ri-y').value.trim();
+  if(!x||!y){alert('Isi kedua elemen!');return;}
+  relPairs.push({x,y});
+  document.getElementById('ri-x').value='';
+  document.getElementById('ri-y').value='';
+  renderRelPairs();
+}
+function removeRelPair(i){relPairs.splice(i,1);renderRelPairs();}
+function clearRel(){relPairs=[];renderRelPairs();document.getElementById('rel-result').innerHTML='';clearCanvas('rel-canvas');}
+function renderRelPairs(){
+  const el=document.getElementById('rel-pairs-list');
+  el.innerHTML=relPairs.map((p,i)=>`<span class="pair-tag">(${p.x}, ${p.y})<button onclick="removeRelPair(${i})">×</button></span>`).join('');
+}
+function clearCanvas(id){
+  const c=document.getElementById(id);
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+}
+function drawRelDiagram(){
+  if(relPairs.length===0){alert('Tambahkan pasangan dulu!');return;}
+  const canvas=document.getElementById('rel-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const domainVals=[...new Set(relPairs.map(p=>p.x))];
+  const codomainVals=[...new Set(relPairs.map(p=>p.y))];
+  const W=canvas.width,H=canvas.height;
+  const lx=90,rx=W-90,cy=H/2;
+  const dy=Math.min(40,H/(domainVals.length+1));
+  const ry=Math.min(40,H/(codomainVals.length+1));
+  // Ellipses
+  ctx.strokeStyle='#9FE1CB';ctx.lineWidth=1.5;
+  ctx.fillStyle='#F0FFF8';
+  ctx.beginPath();ctx.ellipse(lx,cy,40,Math.max(50,domainVals.length*dy/2+20),0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#FFF0CC';ctx.strokeStyle='#F0D080';
+  ctx.beginPath();ctx.ellipse(rx,cy,40,Math.max(50,codomainVals.length*ry/2+20),0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Labels
+  ctx.fillStyle='#1D7A60';ctx.font='bold 13px DM Sans, sans-serif';ctx.textAlign='center';
+  ctx.fillText('A',lx,20);
+  ctx.fillStyle='#c96b00';ctx.fillText('B',rx,20);
+  // Positions
+  const domPos={},codPos={};
+  domainVals.forEach((v,i)=>{
+    const y=cy-(domainVals.length-1)*dy/2+i*dy;
+    domPos[v]=y;
+    ctx.beginPath();ctx.arc(lx,y,5,0,Math.PI*2);ctx.fillStyle='#1C2B4A';ctx.fill();
+    ctx.fillStyle='#1C2B4A';ctx.font='13px DM Sans, sans-serif';ctx.textAlign='left';
+    ctx.fillText(v,lx+12,y+5);
+  });
+  codomainVals.forEach((v,i)=>{
+    const y=cy-(codomainVals.length-1)*ry/2+i*ry;
+    codPos[v]=y;
+    ctx.beginPath();ctx.arc(rx,y,5,0,Math.PI*2);ctx.fillStyle='#E8971F';ctx.fill();
+    ctx.fillStyle='#1C2B4A';ctx.font='13px DM Sans, sans-serif';ctx.textAlign='right';
+    ctx.fillText(v,rx-12,y+5);
+  });
+  // Arrows
+  relPairs.forEach(p=>{
+    const sx=lx+5,sy=domPos[p.x],ex=rx-5,ey=codPos[p.y];
+    ctx.strokeStyle='#1D7A60';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    const mx=(sx+ex)/2;
+    ctx.bezierCurveTo(mx,sy,mx,ey,ex,ey);
+    ctx.stroke();
+    // arrowhead
+    const angle=Math.atan2(ey-sy,ex-sx);
+    ctx.save();ctx.translate(ex,ey);ctx.rotate(angle);
+    ctx.beginPath();ctx.moveTo(-8,-4);ctx.lineTo(0,0);ctx.lineTo(-8,4);
+    ctx.strokeStyle='#1D7A60';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+  });
+  // Show pairs text
+  document.getElementById('rel-result').innerHTML=`<div class="formula">{${relPairs.map(p=>`(${p.x},${p.y})`).join(', ')}}</div>`;
+}
+
+// ========== KALKULATOR FUNGSI ==========
+function safeEval(expr,x){
+  try{
+    let e=expr.replace(/\^/g,'**');
+    return Function('x','return '+e)(x);
+  }catch(err){return null;}
+}
+function calcFunc(){
+  const expr=document.getElementById('func-expr').value.trim();
+  const x=parseFloat(document.getElementById('func-x').value);
+  if(isNaN(x)){alert('Masukkan nilai x yang valid!');return;}
+  const result=safeEval(expr,x);
+  const el=document.getElementById('calc-output');
+  if(result===null||isNaN(result)){
+    el.innerHTML=`<div class="calc-result err-result"><div class="val">Error</div><div class="steps">Ekspresi tidak valid. Gunakan: *, **, +, -, /</div></div>`;
+    return;
+  }
+  el.innerHTML=`<div class="calc-result">
+    <div class="val">f(${x}) = ${+result.toFixed(6)}</div>
+    <div class="steps">
+      f(x) = ${expr}<br>
+      f(${x}) = ${expr.replace(/x/g,'('+x+')')}<br>
+      f(${x}) = <strong>${+result.toFixed(6)}</strong>
+    </div>
+  </div>`;
+}
+function generateTable(){
+  const expr=document.getElementById('tbl-expr').value.trim();
+  const from=parseInt(document.getElementById('tbl-from').value);
+  const to=parseInt(document.getElementById('tbl-to').value);
+  if(from>to){alert('Nilai "dari" harus lebih kecil dari "sampai"!');return;}
+  let rows='';
+  const range=[];
+  for(let x=from;x<=to;x++){
+    const fx=safeEval(expr,x);
+    const fxStr=(fx===null||isNaN(fx))?'Error':(+fx.toFixed(4)).toString();
+    range.push(fxStr);
+    rows+=`<tr><td>${x}</td><td class="highlight">${fxStr}</td></tr>`;
+  }
+  const rangeSet=[...new Set(range.filter(v=>v!=='Error'))];
+  document.getElementById('tbl-output').innerHTML=`
+    <table class="val-table"><thead><tr><th>x (Domain)</th><th>f(x) = ${expr} (Range)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="formula teal" style="margin-top:12px;">Range = {${rangeSet.join(', ')}}</div>`;
+}
+function solveExample(x,expr,label){
+  const result=safeEval(expr,x);
+  document.getElementById('example-output').innerHTML=`<div class="calc-result">
+    <div class="val">${label} = ${+result.toFixed(6)}</div>
+    <div class="steps">f(x) = ${expr}<br>${expr.replace(/x/g,'('+x+')')} = ${+result.toFixed(6)}</div>
+  </div>`;
+}
+
+// ========== UJI FUNGSI ==========
+let checkPairs=[];
+function addCheckPair(){
+  const x=document.getElementById('chk-x').value.trim();
+  const y=document.getElementById('chk-y').value.trim();
+  if(!x||!y){alert('Isi kedua elemen!');return;}
+  checkPairs.push({x,y});
+  document.getElementById('chk-x').value='';
+  document.getElementById('chk-y').value='';
+  renderCheckPairs();
+}
+function removeCheckPair(i){checkPairs.splice(i,1);renderCheckPairs();}
+function clearCheck(){checkPairs=[];renderCheckPairs();document.getElementById('chk-result').innerHTML='';clearCanvas('chk-canvas');}
+function renderCheckPairs(){
+  const el=document.getElementById('chk-pairs-list');
+  el.innerHTML=checkPairs.map((p,i)=>`<span class="pair-tag">(${p.x}, ${p.y})<button onclick="removeCheckPair(${i})">×</button></span>`).join('');
+}
+function loadExample(type){
+  checkPairs=[];
+  if(type==='fungsi') checkPairs=[{x:'1',y:'a'},{x:'2',y:'b'},{x:'3',y:'c'}];
+  else checkPairs=[{x:'1',y:'a'},{x:'1',y:'b'},{x:'2',y:'c'}];
+  renderCheckPairs();
+  checkFunction();
+}
+function checkFunction(){
+  if(checkPairs.length===0){alert('Tambahkan pasangan terlebih dahulu!');return;}
+  const domMap={};
+  const errors=[];
+  checkPairs.forEach(p=>{
+    if(!domMap[p.x]) domMap[p.x]=[];
+    domMap[p.x].push(p.y);
+  });
+  const violations=Object.entries(domMap).filter(([k,v])=>v.length>1);
+  const isFungsi=violations.length===0;
+  let html='';
+  if(isFungsi){
+    html=`<div class="result-badge ok" style="margin-bottom:12px;font-size:1rem;">✓ Ini adalah FUNGSI</div>
+    <div style="font-size:.88rem;color:var(--muted);">Setiap elemen domain memiliki tepat satu pasangan di kodomain.</div>`;
+    const domainSet=[...new Set(checkPairs.map(p=>p.x))];
+    const rangeSet=[...new Set(checkPairs.map(p=>p.y))];
+    html+=`<div class="formula teal" style="margin-top:12px;">Domain = {${domainSet.join(', ')}}<br>Range = {${rangeSet.join(', ')}}</div>`;
+  } else {
+    html=`<div class="result-badge err" style="margin-bottom:12px;font-size:1rem;">✗ Ini BUKAN Fungsi</div>`;
+    violations.forEach(([k,v])=>{
+      html+=`<div class="check-item"><div class="check-icon err">✗</div><span>Elemen domain <strong>${k}</strong> memiliki ${v.length} pasangan: {${v.join(', ')}} — melanggar syarat fungsi!</span></div>`;
+    });
+  }
+  document.getElementById('chk-result').innerHTML=html;
+  // Draw diagram
+  const canvas=document.getElementById('chk-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const domainVals=[...new Set(checkPairs.map(p=>p.x))];
+  const codomainVals=[...new Set(checkPairs.map(p=>p.y))];
+  const W=canvas.width,H=canvas.height;
+  const lx=90,rx=W-90,cy=H/2;
+  const dy=Math.min(40,H/(domainVals.length+1));
+  const ry2=Math.min(40,H/(codomainVals.length+1));
+  ctx.strokeStyle='#9FE1CB';ctx.lineWidth=1.5;ctx.fillStyle='#F0FFF8';
+  ctx.beginPath();ctx.ellipse(lx,cy,40,Math.max(50,domainVals.length*dy/2+20),0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#FFF0CC';ctx.strokeStyle='#F0D080';
+  ctx.beginPath();ctx.ellipse(rx,cy,40,Math.max(50,codomainVals.length*ry2/2+20),0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#1D7A60';ctx.font='bold 13px DM Sans, sans-serif';ctx.textAlign='center';
+  ctx.fillText('A',lx,20);ctx.fillStyle='#c96b00';ctx.fillText('B',rx,20);
+  const domPos={},codPos={};
+  domainVals.forEach((v,i)=>{
+    const y=cy-(domainVals.length-1)*dy/2+i*dy;
+    domPos[v]=y;
+    ctx.beginPath();ctx.arc(lx,y,5,0,Math.PI*2);ctx.fillStyle='#1C2B4A';ctx.fill();
+    ctx.fillStyle='#1C2B4A';ctx.font='13px DM Sans, sans-serif';ctx.textAlign='left';
+    ctx.fillText(v,lx+12,y+5);
+  });
+  codomainVals.forEach((v,i)=>{
+    const y=cy-(codomainVals.length-1)*ry2/2+i*ry2;
+    codPos[v]=y;
+    ctx.beginPath();ctx.arc(rx,y,5,0,Math.PI*2);ctx.fillStyle='#E8971F';ctx.fill();
+    ctx.fillStyle='#1C2B4A';ctx.font='13px DM Sans, sans-serif';ctx.textAlign='right';
+    ctx.fillText(v,rx-12,y+5);
+  });
+  checkPairs.forEach(p=>{
+    const sx=lx+5,sy=domPos[p.x],ex=rx-5,ey=codPos[p.y];
+    const isViolation=domMap[p.x]&&domMap[p.x].length>1;
+    ctx.strokeStyle=isViolation?'#C0392B':'#1D7A60';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    const mx=(sx+ex)/2;
+    ctx.bezierCurveTo(mx,sy,mx,ey,ex,ey);ctx.stroke();
+    const angle=Math.atan2(ey-sy,ex-sx);
+    ctx.save();ctx.translate(ex,ey);ctx.rotate(angle);
+    ctx.beginPath();ctx.moveTo(-8,-4);ctx.lineTo(0,0);ctx.lineTo(-8,4);
+    ctx.strokeStyle=isViolation?'#C0392B':'#1D7A60';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+  });
+}
+
+// Enter key support
+document.getElementById('ri-y').addEventListener('keydown',e=>{ if(e.key==='Enter') addRelPair(); });
+document.getElementById('chk-y').addEventListener('keydown',e=>{ if(e.key==='Enter') addCheckPair(); });
+document.getElementById('func-x').addEventListener('keydown',e=>{ if(e.key==='Enter') calcFunc(); });
+</script>
+</body>
+</html>
